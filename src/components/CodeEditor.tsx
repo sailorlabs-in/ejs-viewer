@@ -12,11 +12,11 @@ import { html } from "@codemirror/lang-html";
 import { json } from "@codemirror/lang-json";
 import { linter, setDiagnostics } from "@codemirror/lint";
 import { Prec } from "@codemirror/state";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { EditorView, keymap } from "@codemirror/view";
 import toast from "react-hot-toast";
 import { useTheme } from "../context/ThemeContext";
 import { CompletionData, ejsSupport } from "../lib/ejsEditor";
+import { editorThemes } from "../lib/editorTheme";
 import { formatCode } from "../lib/format";
 
 export interface CodeEditorHandle {
@@ -185,11 +185,11 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         value={value}
         onChange={onChange}
         readOnly={!onChange}
-        theme={resolvedCodeTheme === "dark" ? oneDark : "light"}
+        theme={editorThemes[resolvedCodeTheme]}
         extensions={extensions}
         initialState={initialState}
         height="100%"
-        className={`h-full text-sm code-theme-${resolvedCodeTheme}`}
+        className={`h-full code-theme-${resolvedCodeTheme}`}
         basicSetup={{ tabSize: 2 }}
         onCreateEditor={(created) => {
           setView(created);
