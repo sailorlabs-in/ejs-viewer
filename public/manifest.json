@@ -2,20 +2,19 @@
   "name": "EJS Email Template Viewer",
   "short_name": "EJS Viewer",
   "description": "Free online EJS template viewer, editor, and real-time renderer. Edit EJS templates with custom JSON mock data in real-time.",
-  "theme_color": "#2563eb",
-  "background_color": "#ffffff",
+  "theme_color": "#4a2a40",
+  "background_color": "#f4eef2",
   "display": "standalone",
   "start_url": "/",
   "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/favicon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" },
     {
-      "src": "/favicon.png",
+      "src": "/icon-maskable.png",
       "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "/logo.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
