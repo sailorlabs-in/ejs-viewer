@@ -2,6 +2,9 @@ FROM node:24-alpine AS builder
 WORKDIR /app
 
 # --- Build Frontend ---
+ARG VITE_API_URL=/api
+ENV VITE_API_URL=$VITE_API_URL
+
 COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
 

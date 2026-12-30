@@ -78,7 +78,7 @@ const swaggerOptions = {
       description: "API for sending emails using EJS templates",
     },
   },
-  apis: ["./src/index.ts"], // Path to the API docs
+  apis: [__filename], // Works for both src/index.ts (dev) and dist/index.js (prod)
 };
 
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
