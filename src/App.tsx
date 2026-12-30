@@ -13,7 +13,7 @@ import { useTheme } from "./context/ThemeContext";
 import { useInlinedCss, useRender } from "./hooks/useRender";
 import { useWorkspace } from "./hooks/useWorkspace";
 import { copyText, downloadFile, toFileName } from "./lib/browser";
-import { createTemplate, StarterId } from "./lib/starters";
+import { createTemplate, StarterId, starterList } from "./lib/starters";
 import { addVariable, parseData } from "./lib/templateData";
 import {
   createShareLink,
@@ -28,6 +28,7 @@ import {
   createWorkspace,
   RECIPIENT_KEY,
   Template,
+  uniqueName,
 } from "./lib/workspace";
 
 const SUBJECT_ID = "email-subject";
@@ -193,13 +194,64 @@ function App() {
       "application/json"
     );
 
-  const handleRename = async () => {
-    const name = await dialog({
-      title: "Rename template",
-      confirmLabel: "Rename",
-      input: { label: "Name", value: active.name },
+  const namesExcept = (ignoredId?: string) =>
+    workspace.templates.filter((t) => t.id !== ignoredId).map((t) => t.name);
+
+  const askName = (
+    title: string,
+    confirmLabel: string,
+    value: string,
+    taken: string[]
+  ) =>
+    dialog({
+      title,
+      confirmLabel,
+      input: {
+        label: "Name",
+        value,
+        validate: (name) =>
+          taken.includes(name) ? `"${name}" already exists` : null,
+      },
     });
-    if (name) updateActive({ name });
+
+  const handleCreate = async (starter: StarterId) => {
+    const taken = namesExcept();
+    const starterName = starterList.find((s) => s.id === starter)?.name ?? "";
+    const name = await askName(
+      "New template",
+      "Create",
+      // "Blank" describes the starter, not what the user is about to write.
+      starter === "blank" ? "" : uniqueName(starterName, taken),
+      taken
+    );
+    if (name) addTemplates([createTemplate(starter, name)]);
+  };
+
+  const handleDuplicate = async () => {
+    const taken = namesExcept();
+    const name = await askName(
+      "Duplicate template",
+      "Duplicate",
+      uniqueName(`${active.name} copy`, taken),
+      taken
+    );
+    if (name) addTemplates([{ ...active, id: createId(), name }]);
+  };
+
+  const handleRename = async (template: Template) => {
+    const name = await askName(
+      "Rename template",
+      "Rename",
+      template.name,
+      namesExcept(template.id)
+    );
+    if (!name) return;
+    setWorkspace((current) => ({
+      ...current,
+      templates: current.templates.map((t) =>
+        t.id === template.id ? { ...t, name } : t
+      ),
+    }));
   };
 
   const handleDelete = async () => {
@@ -214,7 +266,7 @@ function App() {
       const templates = current.templates.filter((t) => t.id !== active.id);
       return templates.length > 0
         ? { ...current, templates, activeId: templates[0].id }
-        : createWorkspace(createTemplate("blank"));
+        : createWorkspace(createTemplate("blank", "Untitled"));
     });
   };
 
@@ -255,15 +307,9 @@ function App() {
               onSelect={(activeId) =>
                 setWorkspace((current) => ({ ...current, activeId }))
               }
-              onCreate={(starter: StarterId) =>
-                addTemplates([createTemplate(starter)])
-              }
+              onCreate={handleCreate}
               onRename={handleRename}
-              onDuplicate={() =>
-                addTemplates([
-                  { ...active, id: createId(), name: `${active.name} copy` },
-                ])
-              }
+              onDuplicate={handleDuplicate}
               onDelete={handleDelete}
               onImport={handleImport}
               onExport={handleExport}

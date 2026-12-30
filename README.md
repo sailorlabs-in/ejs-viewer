@@ -8,7 +8,7 @@ A modern web application for creating, previewing, and testing EJS email templat
 - **Code editor** with highlighting, search, formatting (`Shift+Alt+F`), and completion of your variables and partials
 - **Clear errors** with the file and line, and one click to add a missing variable
 - **Partials**: header, footer and any others you add, using regular EJS includes
-- **Several templates**, saved automatically in the browser, with starters for common emails
+- **Several templates** that you name and rename, saved automatically in the browser, with starters for common emails
 - **Data sets** to switch a template between cases, such as paid and unpaid
 - **Import, export and share links**
 - **Email checks** for Gmail's size limit, missing alt text, relative URLs and more, plus CSS inlining

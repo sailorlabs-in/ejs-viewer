@@ -12,14 +12,14 @@ import {
 } from "lucide-react";
 import { StarterId, starterList } from "../lib/starters";
 import type { Template } from "../lib/workspace";
-import { MenuHeading, MenuItem, Popover } from "./ui";
+import { MenuHeading, MenuItem, Popover, ToolButton } from "./ui";
 
 interface TemplateMenuProps {
   templates: Template[];
   active: Template;
   onSelect: (id: string) => void;
   onCreate: (starter: StarterId) => void;
-  onRename: () => void;
+  onRename: (template: Template) => void;
   onDuplicate: () => void;
   onDelete: () => void;
   onImport: (files: File[]) => void;
@@ -73,18 +73,28 @@ export function TemplateMenu({
               <div>
                 <MenuHeading>Your templates</MenuHeading>
                 {templates.map((template) => (
-                  <MenuItem
-                    key={template.id}
-                    onClick={run(() => onSelect(template.id))}
-                    aria-current={template.id === active.id}
-                  >
-                    <Check
-                      className={`h-4 w-4 shrink-0 text-blue-500 ${
-                        template.id === active.id ? "" : "invisible"
-                      }`}
-                    />
-                    <span className="truncate">{template.name}</span>
-                  </MenuItem>
+                  <div key={template.id} className="flex items-center gap-1">
+                    <MenuItem
+                      className="min-w-0 flex-1"
+                      onClick={run(() => onSelect(template.id))}
+                      aria-current={template.id === active.id}
+                    >
+                      <Check
+                        className={`h-4 w-4 shrink-0 text-blue-500 ${
+                          template.id === active.id ? "" : "invisible"
+                        }`}
+                      />
+                      <span className="truncate">{template.name}</span>
+                    </MenuItem>
+                    <ToolButton
+                      className="shrink-0 py-2"
+                      onClick={run(() => onRename(template))}
+                      aria-label={`Rename ${template.name}`}
+                      title="Rename"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </ToolButton>
+                  </div>
                 ))}
               </div>
               <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
@@ -100,7 +110,7 @@ export function TemplateMenu({
               </div>
               <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
                 <MenuHeading>This template</MenuHeading>
-                <MenuItem onClick={run(onRename)}>
+                <MenuItem onClick={run(() => onRename(active))}>
                   <Pencil className="h-4 w-4" /> Rename
                 </MenuItem>
                 <MenuItem onClick={run(onDuplicate)}>
