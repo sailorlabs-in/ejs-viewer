@@ -115,6 +115,8 @@ A modern web application for creating, previewing, and testing EJS email templat
 3. **Check** the preview, the HTML and the Checks tab
 4. **Send** a test email, download the HTML, or share a link
 
+The full guide, with the usage policy and credits, is at `/docs` in the app.
+
 Share links hold the template and the selected data set in the part of the URL
 after `#`, which is not sent to the server.
 

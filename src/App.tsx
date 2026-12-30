@@ -6,7 +6,6 @@ import { EmailSender } from "./components/EmailSender";
 import FilePanel from "./components/FilePanel";
 import { Header } from "./components/Header";
 import Preview from "./components/Preview";
-import { SiteFooter } from "./components/SiteFooter";
 import {
   TemplateActions,
   TemplateMenu,
@@ -400,7 +399,6 @@ function App() {
           </div>
         </main>
       </div>
-      <SiteFooter />
     </>
   );
 }

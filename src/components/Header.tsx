@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import {
   AlertTriangle,
+  BookOpen,
   Check,
   Loader2,
   Pencil,
@@ -93,6 +94,15 @@ export function Header({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="/docs"
+            title="How to use EJS Viewer"
+            aria-label="Docs"
+            className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-ink transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+          >
+            <BookOpen className="h-4 w-4 text-muted" />
+            <span className="hidden sm:inline">Docs</span>
+          </a>
           <HeaderButton onClick={onShare} title="Share this template" aria-label="Share this template">
             <Share2 className="h-4 w-4 text-muted" />
             <span className="hidden sm:inline">Share</span>

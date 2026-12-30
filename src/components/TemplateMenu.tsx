@@ -158,10 +158,10 @@ export function TemplateSidebar({ onImport, ...actions }: TemplateActions) {
             <TemplateList {...actions} pickFiles={pickFiles} />
           </div>
           <a
-            href="#about"
+            href="/docs#credits"
             className="border-t border-line px-5 py-3 text-sm text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
           >
-            Guide and contact
+            &copy; {new Date().getFullYear()} SailorLabs.in
           </a>
         </nav>
       )}
