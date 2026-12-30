@@ -311,8 +311,19 @@ function App() {
   return (
     <>
       <Toaster
+        position="top-right"
+        // Below the header, so that its buttons stay usable.
+        containerStyle={{ top: 68 }}
         toastOptions={{
+          success: {
+            iconTheme: {
+              primary: "rgb(var(--brand))",
+              secondary: "rgb(var(--brand-ink))",
+            },
+          },
           style: {
+            maxWidth: "min(28rem, calc(100vw - 2rem))",
+            fontSize: "14px",
             background: "rgb(var(--surface))",
             color: "rgb(var(--ink))",
             border: "1px solid rgb(var(--line))",
