@@ -39,7 +39,7 @@ A modern web application for creating, previewing, and testing EJS email templat
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/wt-sailor/ejs-viewer.git
+   git clone https://github.com/sailorlabs-in/ejs-viewer.git
    cd ejs-viewer
    ```
 
