@@ -58,8 +58,8 @@ A modern web application for creating, previewing, and testing EJS email templat
 4. **Configure environment variables**
 
    **Frontend (.env)**
-   ```env
-   VITE_API_URL=http://localhost:3001
+   ```bash
+   cp .env.example .env
    ```
 
    **Backend (server/.env)**
@@ -153,7 +153,7 @@ ejs-viewer/
 │   ├── lib/                 # Sandbox, sharing, checks and other logic
 │   ├── starters/            # Starter templates
 │   └── App.tsx              # Main app component
-├── .env                     # Frontend environment variables
+├── .env.example             # Frontend environment variables, copy to .env
 ├── package.json
 ├── vite.config.ts
 └── README.md
