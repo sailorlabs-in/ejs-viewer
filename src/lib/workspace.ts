@@ -53,6 +53,13 @@ export function partialNameError(name: string, taken: string[]) {
   return null;
 }
 
+/** Returns `name`, numbered if it is already taken. */
+export function uniqueName(name: string, taken: string[]) {
+  let result = name;
+  for (let n = 2; taken.includes(result); n++) result = `${name} ${n}`;
+  return result;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

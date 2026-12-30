@@ -1,12 +1,25 @@
 import { ReactNode } from "react";
-import { AlertTriangle, Check, Loader2, Settings, Share2, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  BookOpen,
+  Check,
+  Loader2,
+  Pencil,
+  Settings,
+  Share2,
+  Trash2,
+} from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
 import type { SaveStatus } from "../hooks/useWorkspace";
-import { CodeThemeSwitcher } from "./CodeThemeSwitcher";
+import { Logo } from "./Logo";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { HeaderButton, MenuHeading, MenuItem, Popover } from "./ui";
+import { HeaderButton, MenuHeading, MenuItem, Popover, ToolButton } from "./ui";
 
 interface HeaderProps {
+  /** Shown where the template sidebar isn't. */
   templateMenu: ReactNode;
+  templateName: string;
+  onRename: () => void;
   status: SaveStatus;
   onShare: () => void;
   onReset: () => void;
@@ -15,7 +28,7 @@ interface HeaderProps {
 const statusContent = {
   saved: (
     <>
-      <Check className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />
+      <Check className="h-3.5 w-3.5 text-brand" />
       <span className="hidden md:inline">Saved in this browser</span>
       <span className="sr-only md:hidden">Saved</span>
     </>
@@ -28,29 +41,48 @@ const statusContent = {
     </>
   ),
   failed: (
-    <span className="flex items-center gap-1 font-semibold text-red-600 dark:text-red-400">
+    <span className="flex items-center gap-1 font-semibold text-danger">
       <AlertTriangle className="h-3.5 w-3.5" />
       Not saved
     </span>
   ),
 };
 
-export function Header({ templateMenu, status, onShare, onReset }: HeaderProps) {
+export function Header({
+  templateMenu,
+  templateName,
+  onRename,
+  status,
+  onShare,
+  onReset,
+}: HeaderProps) {
+  const { theme, setTheme, codeTheme, setCodeTheme } = useTheme();
+
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/90">
-      <div className="container mx-auto flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 border-b border-line bg-paper px-3 sm:px-4">
+      <div className="flex h-14 items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <img
-            src="/logo.png"
-            alt=""
-            className="h-10 w-10 shrink-0 rounded-xl border border-slate-200/80 bg-white object-contain shadow-md dark:border-slate-700/80 dark:bg-slate-800"
-          />
-          <h1 className="hidden whitespace-nowrap bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-xl font-bold text-transparent dark:from-blue-400 dark:to-indigo-400 sm:block">
-            EJS Viewer
-          </h1>
-          {templateMenu}
+          <div className="flex shrink-0 items-center gap-2.5 xl:w-[13.25rem]">
+            <Logo className="h-8 w-8" />
+            <h1 className="hidden whitespace-nowrap text-lg font-bold tracking-tight sm:block">
+              EJS Viewer
+            </h1>
+          </div>
+          <div className="min-w-0 xl:hidden">{templateMenu}</div>
+          <div className="hidden min-w-0 items-center gap-1 xl:flex">
+            <p className="truncate font-semibold" data-template-name>
+              {templateName}
+            </p>
+            <ToolButton
+              onClick={onRename}
+              aria-label="Rename this template"
+              title="Rename this template"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </ToolButton>
+          </div>
           <p
-            className="flex shrink-0 items-center gap-1 text-xs text-slate-600 dark:text-slate-400"
+            className="flex shrink-0 items-center gap-1 text-xs text-muted"
             title={
               status === "failed"
                 ? "This browser's storage is full or blocked. Export your templates to keep them."
@@ -62,27 +94,42 @@ export function Header({ templateMenu, status, onShare, onReset }: HeaderProps) 
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="/docs"
+            title="How to use EJS Viewer"
+            aria-label="Docs"
+            className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-ink transition-colors hover:bg-line/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+          >
+            <BookOpen className="h-4 w-4 text-muted" />
+            <span className="hidden sm:inline">Docs</span>
+          </a>
           <HeaderButton onClick={onShare} title="Share this template" aria-label="Share this template">
-            <Share2 className="h-4 w-4" />
+            <Share2 className="h-4 w-4 text-muted" />
             <span className="hidden sm:inline">Share</span>
           </HeaderButton>
           <Popover
             label="Settings"
             align="right"
-            buttonContent={<Settings className="h-4 w-4" />}
+            buttonContent={<Settings className="h-4 w-4 text-muted" />}
           >
             {(close) => (
               <div className="space-y-3">
                 <div>
                   <MenuHeading>Appearance</MenuHeading>
-                  <div className="flex items-center justify-between px-2 py-1 text-sm text-slate-700 dark:text-slate-300">
-                    Site <ThemeSwitcher />
-                  </div>
-                  <div className="flex items-center justify-between px-2 py-1 text-sm text-slate-700 dark:text-slate-300">
-                    Code <CodeThemeSwitcher />
-                  </div>
+                  <ThemeSwitcher
+                    label="Site"
+                    systemLabel="Same as system"
+                    value={theme}
+                    onChange={setTheme}
+                  />
+                  <ThemeSwitcher
+                    label="Code"
+                    systemLabel="Same as site"
+                    value={codeTheme}
+                    onChange={setCodeTheme}
+                  />
                 </div>
-                <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+                <div className="border-t border-line pt-2">
                   <MenuItem
                     danger
                     onClick={() => {

@@ -2,23 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-/* EJS tags in the template editor */
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: 244 238 242;
+    --surface: 255 255 255;
+    --raised: 250 246 249;
+    --line: 226 214 222;
+    --ink: 43 26 38;
+    --muted: 107 84 99;
+    --brand: 130 70 108;
+    --brand-ink: 255 255 255;
+    --danger: 184 38 30;
+    --danger-ink: 255 255 255;
+    --stage: 74 42 64;
+    --stage-raised: 94 57 82;
+    --stage-line: 112 74 99;
+    --stage-ink: 248 241 246;
+    --stage-muted: 211 183 202;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --paper: 28 19 26;
+    --surface: 37 26 34;
+    --raised: 46 33 42;
+    --line: 70 52 64;
+    --ink: 240 231 237;
+    --muted: 186 164 178;
+    --brand: 219 168 200;
+    --brand-ink: 48 20 38;
+    --danger: 250 140 130;
+    --danger-ink: 50 8 10;
+    --stage: 18 11 16;
+    --stage-raised: 48 34 44;
+    --stage-line: 62 45 56;
+    --stage-ink: 240 231 237;
+    --stage-muted: 182 158 173;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    background-color: rgb(242 179 61 / 0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* EJS tags. Marigold marks what is filled in from the data. */
 .code-theme-light .cm-ejs {
-  background-color: rgba(253, 230, 138, 0.45); /* amber-200 */
+  background-color: rgb(242 179 61 / 0.22);
   border-radius: 3px;
 }
 .code-theme-light .cm-ejs-delimiter,
 .code-theme-light .cm-ejs-delimiter span {
-  color: #b45309; /* amber-700 */
-  font-weight: bold;
+  color: #8a5600;
+  font-weight: 700;
 }
-
 .code-theme-dark .cm-ejs {
-  background-color: rgba(245, 158, 11, 0.14); /* amber-500 */
+  background-color: rgb(242 179 61 / 0.13);
   border-radius: 3px;
 }
 .code-theme-dark .cm-ejs-delimiter,
 .code-theme-dark .cm-ejs-delimiter span {
-  color: #f59e0b; /* amber-500 */
-  font-weight: bold;
+  color: #f2b33d;
+  font-weight: 700;
 }

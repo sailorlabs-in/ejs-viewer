@@ -84,14 +84,14 @@ export function DialogProvider({ children }: { children: ReactNode }) {
             event.preventDefault();
             close(null);
           }}
-          className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 text-slate-800 shadow-2xl backdrop:bg-slate-900/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl backdrop:bg-black/50"
         >
           <form onSubmit={submit} noValidate>
-            <h2 id="dialog-title" className="text-lg font-semibold">
+            <h2 id="dialog-title" className="text-xl font-bold tracking-tight">
               {options.title}
             </h2>
             {options.message && (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 {options.message}
               </p>
             )}
@@ -108,7 +108,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
                   }}
                   aria-invalid={!!error}
                   aria-describedby={error ? "dialog-error" : undefined}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-normal dark:border-slate-600 dark:bg-slate-800"
+                  className="mt-1.5 w-full rounded-lg border border-line bg-raised px-3 py-2 text-base font-normal focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                 />
               </label>
             )}
@@ -116,26 +116,26 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               <p
                 id="dialog-error"
                 role="alert"
-                className="mt-1 text-sm text-red-600 dark:text-red-400"
+                className="mt-1 text-sm text-danger"
               >
                 {error}
               </p>
             )}
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-6 flex justify-end gap-2">
               <button
                 type="button"
                 autoFocus={options.danger}
                 onClick={() => close(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800"
+                className="rounded-lg px-4 py-2 text-sm font-semibold text-muted hover:bg-line/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
                   options.danger
-                    ? "bg-red-600 hover:bg-red-700"
-                    : "bg-blue-600 hover:bg-blue-700"
+                    ? "bg-danger text-danger-ink"
+                    : "bg-brand text-brand-ink"
                 }`}
               >
                 {options.confirmLabel}

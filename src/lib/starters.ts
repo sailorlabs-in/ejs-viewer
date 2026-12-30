@@ -134,7 +134,10 @@ export const starterList = (Object.keys(starters) as StarterId[]).map((id) => ({
   name: starters[id].name,
 }));
 
-export function createTemplate(id: StarterId): Template {
+export function createTemplate(
+  id: StarterId,
+  name: string = starters[id].name
+): Template {
   const starter: Starter = starters[id];
   const presets = starter.presets.map((preset) => ({
     id: createId(),
@@ -143,7 +146,7 @@ export function createTemplate(id: StarterId): Template {
   }));
   return {
     id: createId(),
-    name: starter.name,
+    name,
     subject: starter.subject,
     body: starter.body,
     partials: { ...starter.partials },
