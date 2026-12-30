@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ejs-viewer-service
+spec:
+  selector:
+    app: ejs-viewer
+  type: NodePort
+  ports:
+    - name: http
+      protocol: TCP
+      port: 5153
+      targetPort: 5153
