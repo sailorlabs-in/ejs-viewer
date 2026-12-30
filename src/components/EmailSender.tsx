@@ -45,18 +45,12 @@ export function EmailSender({ html, subject, blocked, hasError }: EmailSenderPro
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-lg bg-white p-4 shadow-md dark:bg-slate-800"
+      className="shrink-0 border-t border-stage-line bg-stage px-4 py-3 text-stage-ink"
     >
-      <h2 className="mb-3 text-lg font-semibold text-slate-800 dark:text-slate-200">
-        Send test email
-      </h2>
-      <label
-        htmlFor="recipient-email"
-        className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
-      >
-        Recipient
-      </label>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <label htmlFor="recipient-email" className="w-full text-sm font-medium sm:w-auto">
+          Send a test to
+        </label>
         <input
           id="recipient-email"
           type="email"
@@ -67,20 +61,20 @@ export function EmailSender({ html, subject, blocked, hasError }: EmailSenderPro
             setRecipientEmail(event.target.value);
             localStorage.setItem(RECIPIENT_KEY, event.target.value);
           }}
-          className="min-w-0 flex-1 basis-56 rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+          className="min-w-0 flex-1 rounded-lg border border-stage-line bg-stage-raised px-3 py-2 text-sm text-stage-ink placeholder:text-stage-muted focus:border-marigold focus:outline-none focus:ring-1 focus:ring-marigold"
           placeholder="recipient@example.com"
         />
         <button
           type="submit"
           disabled={isSending || !isOnline || blocked || !html}
-          className="flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:bg-slate-500"
+          className="flex items-center justify-center gap-2 rounded-lg bg-stage-ink px-4 py-2 text-sm font-semibold text-stage transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
           {isSending ? "Sending…" : isOnline ? "Send" : "Offline"}
         </button>
       </div>
       {hasError && (
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+        <p className="mt-2 text-sm text-stage-muted">
           Fix the template error to send.
         </p>
       )}

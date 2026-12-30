@@ -1,6 +1,5 @@
-import { useRef } from "react";
+import { ReactNode, useRef } from "react";
 import {
-  Check,
   ChevronDown,
   Copy,
   Download,
@@ -14,7 +13,7 @@ import { StarterId, starterList } from "../lib/starters";
 import type { Template } from "../lib/workspace";
 import { MenuHeading, MenuItem, Popover, ToolButton } from "./ui";
 
-interface TemplateMenuProps {
+export interface TemplateActions {
   templates: Template[];
   active: Template;
   onSelect: (id: string) => void;
@@ -26,23 +25,19 @@ interface TemplateMenuProps {
   onExport: (all: boolean) => void;
 }
 
-export function TemplateMenu({
-  templates,
-  active,
-  onSelect,
-  onCreate,
-  onRename,
-  onDuplicate,
-  onDelete,
+/** `children` gets a function that opens the file picker. */
+function ImportInput({
   onImport,
-  onExport,
-}: TemplateMenuProps) {
-  const fileInput = useRef<HTMLInputElement>(null);
-
+  children,
+}: {
+  onImport: (files: File[]) => void;
+  children: (pickFiles: () => void) => ReactNode;
+}) {
+  const input = useRef<HTMLInputElement>(null);
   return (
     <>
       <input
-        ref={fileInput}
+        ref={input}
         type="file"
         multiple
         hidden
@@ -52,84 +47,148 @@ export function TemplateMenu({
           event.target.value = "";
         }}
       />
-      <Popover
-        label={`Templates. Current: ${active.name}`}
-        buttonClassName="w-full max-w-[14rem]"
-        buttonContent={
-          <>
-            <FileText className="h-4 w-4 shrink-0 text-blue-500" />
-            <span className="truncate">{active.name}</span>
-            <ChevronDown className="h-4 w-4 shrink-0" />
-          </>
-        }
-      >
-        {(close) => {
-          const run = (action: () => void) => () => {
-            close();
-            action();
-          };
-          return (
-            <div className="space-y-3">
-              <div>
-                <MenuHeading>Your templates</MenuHeading>
-                {templates.map((template) => (
-                  <div key={template.id} className="flex items-center gap-1">
-                    <MenuItem
-                      className="min-w-0 flex-1"
-                      onClick={run(() => onSelect(template.id))}
-                      aria-current={template.id === active.id}
-                    >
-                      <Check
-                        className={`h-4 w-4 shrink-0 text-blue-500 ${
-                          template.id === active.id ? "" : "invisible"
-                        }`}
-                      />
-                      <span className="truncate">{template.name}</span>
-                    </MenuItem>
-                    <ToolButton
-                      className="shrink-0 py-2"
-                      onClick={run(() => onRename(template))}
-                      aria-label={`Rename ${template.name}`}
-                      title="Rename"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </ToolButton>
-                  </div>
-                ))}
-              </div>
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <MenuHeading>New from</MenuHeading>
-                {starterList.map(({ id, name }) => (
-                  <MenuItem key={id} onClick={run(() => onCreate(id))}>
-                    <Plus className="h-4 w-4 text-blue-500" /> {name}
-                  </MenuItem>
-                ))}
-                <MenuItem onClick={run(() => fileInput.current?.click())}>
-                  <Upload className="h-4 w-4 text-blue-500" /> File (.ejs, .html, .json)
-                </MenuItem>
-              </div>
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <MenuHeading>This template</MenuHeading>
-                <MenuItem onClick={run(() => onRename(active))}>
-                  <Pencil className="h-4 w-4" /> Rename
-                </MenuItem>
-                <MenuItem onClick={run(onDuplicate)}>
-                  <Copy className="h-4 w-4" /> Duplicate
-                </MenuItem>
-                <MenuItem onClick={run(() => onExport(false))}>
-                  <Download className="h-4 w-4" /> Export
-                </MenuItem>
-                <MenuItem onClick={run(() => onExport(true))}>
-                  <Download className="h-4 w-4" /> Export all templates
-                </MenuItem>
-                <MenuItem danger onClick={run(onDelete)}>
-                  <Trash2 className="h-4 w-4" /> Delete
-                </MenuItem>
-              </div>
-            </div>
-          );
-        }}
-      </Popover>
+      {children(() => input.current?.click())}
     </>
+  );
+}
+
+function TemplateList({
+  templates,
+  active,
+  onSelect,
+  onCreate,
+  onRename,
+  onDuplicate,
+  onDelete,
+  onExport,
+  pickFiles,
+  onAction,
+}: Omit<TemplateActions, "onImport"> & {
+  pickFiles: () => void;
+  /** Runs before every action, for example to close a menu. */
+  onAction?: () => void;
+}) {
+  const run = (action: () => void) => () => {
+    onAction?.();
+    action();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <MenuHeading>Your templates</MenuHeading>
+        <ul>
+          {templates.map((template) => {
+            const isActive = template.id === active.id;
+            return (
+              <li
+                key={template.id}
+                className={`flex items-center rounded-lg ${
+                  isActive ? "bg-brand/10" : ""
+                }`}
+              >
+                <MenuItem
+                  className="min-w-0 flex-1"
+                  onClick={run(() => onSelect(template.id))}
+                  aria-current={isActive}
+                  title={template.name}
+                >
+                  <FileText
+                    className={`h-4 w-4 shrink-0 ${
+                      isActive ? "text-brand" : "text-muted"
+                    }`}
+                  />
+                  <span className={`truncate ${isActive ? "font-semibold" : ""}`}>
+                    {template.name}
+                  </span>
+                </MenuItem>
+                <ToolButton
+                  className="mr-1 shrink-0"
+                  onClick={run(() => onRename(template))}
+                  aria-label={`Rename ${template.name}`}
+                  title="Rename"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </ToolButton>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div>
+        <MenuHeading>New from</MenuHeading>
+        {starterList.map(({ id, name }) => (
+          <MenuItem key={id} onClick={run(() => onCreate(id))}>
+            <Plus className="h-4 w-4 text-muted" /> {name}
+          </MenuItem>
+        ))}
+        <MenuItem onClick={run(pickFiles)}>
+          <Upload className="h-4 w-4 text-muted" /> File (.ejs, .html, .json)
+        </MenuItem>
+      </div>
+      <div>
+        <MenuHeading>This template</MenuHeading>
+        <MenuItem onClick={run(onDuplicate)}>
+          <Copy className="h-4 w-4 text-muted" /> Duplicate
+        </MenuItem>
+        <MenuItem onClick={run(() => onExport(false))}>
+          <Download className="h-4 w-4 text-muted" /> Export
+        </MenuItem>
+        <MenuItem onClick={run(() => onExport(true))}>
+          <Download className="h-4 w-4 text-muted" /> Export all templates
+        </MenuItem>
+        <MenuItem danger onClick={run(onDelete)}>
+          <Trash2 className="h-4 w-4" /> Delete
+        </MenuItem>
+      </div>
+    </div>
+  );
+}
+
+/** The template list for wide screens. */
+export function TemplateSidebar({ onImport, ...actions }: TemplateActions) {
+  return (
+    <ImportInput onImport={onImport}>
+      {(pickFiles) => (
+        <nav
+          aria-label="Templates"
+          className="hidden min-h-0 flex-col border-r border-line xl:flex"
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+            <TemplateList {...actions} pickFiles={pickFiles} />
+          </div>
+          <a
+            href="#about"
+            className="border-t border-line px-5 py-3 text-sm text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+          >
+            Guide and contact
+          </a>
+        </nav>
+      )}
+    </ImportInput>
+  );
+}
+
+/** The same list in a menu, for screens without room for the sidebar. */
+export function TemplateMenu({ onImport, ...actions }: TemplateActions) {
+  return (
+    <ImportInput onImport={onImport}>
+      {(pickFiles) => (
+        <Popover
+          label={`Templates. Current: ${actions.active.name}`}
+          buttonClassName="w-full max-w-[14rem]"
+          buttonContent={
+            <>
+              <span className="truncate">{actions.active.name}</span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+            </>
+          }
+        >
+          {(close) => (
+            <TemplateList {...actions} pickFiles={pickFiles} onAction={close} />
+          )}
+        </Popover>
+      )}
+    </ImportInput>
   );
 }

@@ -7,7 +7,11 @@ import FilePanel from "./components/FilePanel";
 import { Header } from "./components/Header";
 import Preview from "./components/Preview";
 import { SiteFooter } from "./components/SiteFooter";
-import { TemplateMenu } from "./components/TemplateMenu";
+import {
+  TemplateActions,
+  TemplateMenu,
+  TemplateSidebar,
+} from "./components/TemplateMenu";
 import { useDialog } from "./context/DialogContext";
 import { useTheme } from "./context/ThemeContext";
 import { useInlinedCss, useRender } from "./hooks/useRender";
@@ -292,80 +296,78 @@ function App() {
     toast.success("Everything was reset");
   };
 
+  const templateActions: TemplateActions = {
+    templates: workspace.templates,
+    active,
+    onSelect: (activeId) => setWorkspace((current) => ({ ...current, activeId })),
+    onCreate: handleCreate,
+    onRename: handleRename,
+    onDuplicate: handleDuplicate,
+    onDelete: handleDelete,
+    onImport: handleImport,
+    onExport: handleExport,
+  };
+
   return (
     <>
-      <Toaster />
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <Toaster
+        toastOptions={{
+          style: {
+            background: "rgb(var(--surface))",
+            color: "rgb(var(--ink))",
+            border: "1px solid rgb(var(--line))",
+          },
+        }}
+      />
+      <div className="flex flex-col lg:h-dvh lg:min-h-[40rem]">
         <Header
           status={status}
+          templateName={active.name}
+          onRename={() => handleRename(active)}
           onShare={handleShare}
           onReset={handleReset}
-          templateMenu={
-            <TemplateMenu
-              templates={workspace.templates}
-              active={active}
-              onSelect={(activeId) =>
-                setWorkspace((current) => ({ ...current, activeId }))
-              }
-              onCreate={handleCreate}
-              onRename={handleRename}
-              onDuplicate={handleDuplicate}
-              onDelete={handleDelete}
-              onImport={handleImport}
-              onExport={handleExport}
-            />
-          }
+          templateMenu={<TemplateMenu {...templateActions} />}
         />
-        <main className="container mx-auto px-4 pb-8 pt-4">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="min-w-0 space-y-4">
-              <div className="rounded-lg bg-white p-4 shadow-md dark:bg-gray-800">
-                <label
-                  htmlFor={SUBJECT_ID}
-                  className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
-                >
-                  Subject
-                </label>
-                <input
-                  id={SUBJECT_ID}
-                  value={active.subject}
-                  onChange={(event) =>
-                    updateActive({ subject: event.target.value })
-                  }
-                  placeholder="Welcome, <%= name %>!"
-                  spellCheck={false}
-                  aria-invalid={error?.file === "subject"}
-                  className={`w-full rounded-md border bg-white px-3 py-2 font-mono text-sm text-slate-900 dark:bg-slate-700 dark:text-slate-100 ${
-                    error?.file === "subject"
-                      ? "border-red-500"
-                      : "border-slate-300 dark:border-slate-600"
-                  }`}
-                />
-              </div>
-              <FilePanel
-                template={active}
-                updateTemplate={updateActive}
-                activeFile={activeFile}
-                setActiveFile={setActiveFile}
-                data={data}
-                error={error}
-                onReady={handleReady}
-              />
-              <DataPanel
-                template={active}
-                updateTemplate={updateActive}
-                error={error}
-                onReady={handleReady}
-              />
-              <EmailSender
-                key={resetCount}
-                html={output.html}
-                subject={subject}
-                blocked={!!error || !output.ready}
-                hasError={!!error}
+        <main className="grid min-h-0 flex-1 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1.1fr)]">
+          <TemplateSidebar {...templateActions} />
+          <div className="flex min-h-0 min-w-0 flex-col">
+            <div
+              className={`flex h-12 shrink-0 items-center gap-3 border-b bg-surface px-4 focus-within:ring-2 focus-within:ring-inset ${
+                error?.file === "subject"
+                  ? "border-danger focus-within:ring-danger"
+                  : "border-line focus-within:ring-brand"
+              }`}
+            >
+              <label htmlFor={SUBJECT_ID} className="text-sm font-semibold">
+                Subject
+              </label>
+              <input
+                id={SUBJECT_ID}
+                value={active.subject}
+                onChange={(event) => updateActive({ subject: event.target.value })}
+                placeholder="Welcome, <%= name %>!"
+                spellCheck={false}
+                aria-invalid={error?.file === "subject"}
+                className="h-full min-w-0 flex-1 bg-transparent font-mono text-[13px] [font-variant-ligatures:none] placeholder:text-muted focus:outline-none"
               />
             </div>
-
+            <FilePanel
+              template={active}
+              updateTemplate={updateActive}
+              activeFile={activeFile}
+              setActiveFile={setActiveFile}
+              data={data}
+              error={error}
+              onReady={handleReady}
+            />
+            <DataPanel
+              template={active}
+              updateTemplate={updateActive}
+              error={error}
+              onReady={handleReady}
+            />
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-col">
             <Preview
               name={active.name}
               html={output.html}
@@ -377,11 +379,17 @@ function App() {
               onGoToError={goToError}
               onAddVariable={handleAddVariable}
             />
+            <EmailSender
+              key={resetCount}
+              html={output.html}
+              subject={subject}
+              blocked={!!error || !output.ready}
+              hasError={!!error}
+            />
           </div>
-
-          <SiteFooter />
         </main>
       </div>
+      <SiteFooter />
     </>
   );
 }

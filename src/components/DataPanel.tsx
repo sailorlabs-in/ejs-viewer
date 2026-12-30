@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { Braces, Copy, Pencil, Trash2, Wand2 } from "lucide-react";
+import { Copy, Pencil, Trash2, Wand2 } from "lucide-react";
 import { useDialog } from "../context/DialogContext";
 import type { RenderError } from "../hooks/useRender";
 import { createId, Template } from "../lib/workspace";
@@ -87,11 +87,10 @@ export default function DataPanel({
   return (
     <section
       aria-label="Template data"
-      className="overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800"
+      className="flex min-h-0 flex-col border-t border-line bg-surface lg:h-[36%]"
     >
-      <div className="flex items-center justify-between gap-3 bg-slate-800 px-4 py-2.5 dark:bg-slate-600">
-        <h2 className="flex items-center gap-2 font-semibold text-white">
-          <Braces className="h-5 w-5 text-slate-300" aria-hidden="true" />
+      <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+        <h2 className="text-sm font-semibold">
           Data
         </h2>
         <select
@@ -100,7 +99,7 @@ export default function DataPanel({
           onChange={(event) =>
             updateTemplate({ activePresetId: event.target.value })
           }
-          className="min-w-0 max-w-[14rem] rounded border border-slate-600 bg-slate-700 px-2 py-1 text-sm text-white"
+          className="min-w-0 max-w-[14rem] rounded-md border border-line bg-raised px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {presets.map((p) => (
             <option key={p.id} value={p.id}>
@@ -109,7 +108,7 @@ export default function DataPanel({
           ))}
         </select>
       </div>
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-line bg-raised px-2 py-1">
         <ToolButton onClick={() => editor.current?.format()} title="Format (Shift+Alt+F)">
           <Wand2 className="h-3.5 w-3.5" /> Format
         </ToolButton>
@@ -123,7 +122,7 @@ export default function DataPanel({
           <Trash2 className="h-3.5 w-3.5" /> Delete
         </ToolButton>
       </div>
-      <div className="h-56">
+      <div className="h-56 lg:h-auto lg:min-h-0 lg:flex-1">
         <CodeEditor
           key={preset.id}
           ref={editor}

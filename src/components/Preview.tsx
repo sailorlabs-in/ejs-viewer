@@ -17,7 +17,7 @@ import type { RenderError } from "../hooks/useRender";
 import { copyText, downloadFile, toFileName } from "../lib/browser";
 import { checkEmail, CheckLevel } from "../lib/emailChecks";
 import CodeEditor from "./CodeEditor";
-import { BarButton, ToolButton } from "./ui";
+import { StageButton, ToolButton } from "./ui";
 
 type Tab = "preview" | "html" | "checks";
 type Device = "desktop" | "mobile";
@@ -40,10 +40,10 @@ const MOBILE_WIDTH = 375;
 const MIN_DESKTOP_WIDTH = 700;
 
 const checkIcons: Record<CheckLevel, JSX.Element> = {
-  error: <XCircle className="h-5 w-5 text-red-500" aria-label="Problem" />,
-  warning: <AlertTriangle className="h-5 w-5 text-amber-500" aria-label="Warning" />,
-  info: <Info className="h-5 w-5 text-blue-500" aria-label="Note" />,
-  pass: <CheckCircle2 className="h-5 w-5 text-green-500" aria-label="Passed" />,
+  error: <XCircle className="h-5 w-5 text-danger" aria-label="Problem" />,
+  warning: <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-marigold" aria-label="Warning" />,
+  info: <Info className="h-5 w-5 text-muted" aria-label="Note" />,
+  pass: <CheckCircle2 className="h-5 w-5 text-brand" aria-label="Passed" />,
 };
 
 function supportsDarkMode(html: string) {
@@ -113,7 +113,7 @@ function EmailFrame({
         sandbox="allow-popups allow-popups-to-escape-sandbox"
         srcDoc={source}
         title="Email preview"
-        className={`block border-0 bg-white ${device === "mobile" ? "mx-auto shadow-lg" : ""}`}
+        className={`block border-0 bg-white ${device === "mobile" ? "mx-auto" : ""}`}
         style={{
           width,
           height: size.height / scale,
@@ -164,10 +164,9 @@ export default function Preview({
   };
 
   return (
-    <section aria-label="Preview" className="min-w-0">
-      <div className="sticky top-[5rem] flex h-[calc(100dvh-6rem)] flex-col overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800">
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-4 py-2.5 dark:bg-slate-600">
-          <div className="flex gap-1.5">
+    <section aria-label="Preview" className="flex h-[85dvh] min-h-0 min-w-0 flex-col bg-stage text-stage-ink lg:h-auto lg:flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+          <div className="flex gap-1">
             {(
               [
                 ["preview", "Preview"],
@@ -175,7 +174,7 @@ export default function Preview({
                 ["checks", "Checks"],
               ] as const
             ).map(([id, label]) => (
-              <BarButton
+              <StageButton
                 key={id}
                 active={tab === id}
                 aria-pressed={tab === id}
@@ -183,16 +182,16 @@ export default function Preview({
               >
                 {label}
                 {id === "checks" && problems > 0 && (
-                  <span className="rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">
+                  <span className="rounded-full bg-marigold px-1.5 text-xs font-bold text-[#4a2a40]">
                     {problems}
                   </span>
                 )}
-              </BarButton>
+              </StageButton>
             ))}
           </div>
           {tab === "preview" && (
-            <div className="flex gap-1.5">
-              <BarButton
+            <div className="flex gap-1">
+              <StageButton
                 active={device === "desktop"}
                 aria-pressed={device === "desktop"}
                 aria-label="Desktop width"
@@ -200,8 +199,8 @@ export default function Preview({
                 onClick={() => setDevice("desktop")}
               >
                 <Monitor className="h-4 w-4" />
-              </BarButton>
-              <BarButton
+              </StageButton>
+              <StageButton
                 active={device === "mobile"}
                 aria-pressed={device === "mobile"}
                 aria-label="Mobile width"
@@ -209,8 +208,8 @@ export default function Preview({
                 onClick={() => setDevice("mobile")}
               >
                 <Smartphone className="h-4 w-4" />
-              </BarButton>
-              <BarButton
+              </StageButton>
+              <StageButton
                 active={dark}
                 aria-pressed={dark}
                 aria-label="Dark mode"
@@ -222,7 +221,7 @@ export default function Preview({
                 onClick={() => setDark(!dark)}
               >
                 <Moon className="h-4 w-4" />
-              </BarButton>
+              </StageButton>
             </div>
           )}
         </div>
@@ -230,23 +229,26 @@ export default function Preview({
         {error && (
           <div
             role="alert"
-            className="border-b border-red-200 bg-red-50 px-4 py-3 dark:border-red-800 dark:bg-red-950"
+            className="mx-4 mb-2 max-h-[40%] shrink-0 overflow-y-auto rounded-lg bg-surface px-4 py-3"
           >
-            <p className="text-sm font-semibold text-red-800 dark:text-red-200">
+            <p className="text-sm font-semibold text-danger">
               Error in {error.file}
               {error.line !== null && `, line ${error.line}`}
               {html && (
-                <span className="font-normal"> · showing the last version that worked</span>
+                <span className="font-normal text-muted">
+                  {" "}
+                  (showing the last version that worked)
+                </span>
               )}
             </p>
-            <p className="mt-0.5 break-words font-mono text-sm text-red-700 dark:text-red-300">
+            <p className="mt-0.5 break-words font-mono text-[13px] text-ink">
               {error.message}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={onGoToError}
-                className="rounded border border-red-300 px-2.5 py-1 text-xs font-semibold text-red-800 hover:bg-red-100 dark:border-red-700 dark:text-red-200 dark:hover:bg-red-900"
+                className="rounded-md border border-line px-2.5 py-1 text-xs font-semibold text-ink hover:bg-raised"
               >
                 Go to error
               </button>
@@ -254,7 +256,7 @@ export default function Preview({
                 <button
                   type="button"
                   onClick={() => onAddVariable(error.missing!)}
-                  className="rounded bg-red-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-800"
+                  className="rounded-md bg-brand px-2.5 py-1 text-xs font-semibold text-brand-ink hover:opacity-90"
                 >
                   Add “{error.missing}” to data
                 </button>
@@ -264,36 +266,37 @@ export default function Preview({
         )}
 
         {html && (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-slate-200 px-4 py-2 text-sm dark:border-slate-700">
-            <p className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-200">
-              <span className="text-slate-500 dark:text-slate-400">Subject: </span>
-              {subject || <em className="text-slate-500 dark:text-slate-400">empty</em>}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pb-3 pt-1">
+            <p className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight" title={subject}>
+              <span className="sr-only">Subject: </span>
+              {subject || <span className="font-normal text-stage-muted">No subject</span>}
             </p>
             <label
-              className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300"
+              className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-stage-muted hover:text-stage-ink"
               title="Copies the rules in <style> tags into style attributes, for clients that ignore <style>. Applies to the preview, HTML and test emails."
             >
               <input
                 type="checkbox"
+                className="accent-marigold"
                 checked={inlineCss}
                 onChange={(event) => setInlineCss(event.target.checked)}
               />
               Inline CSS
             </label>
             {inlineFailed && (
-              <p role="alert" className="w-full text-xs text-red-600 dark:text-red-400">
+              <p role="alert" className="w-full text-xs text-marigold">
                 The CSS could not be inlined, so this is the original HTML.
               </p>
             )}
           </div>
         )}
 
-        <div className="min-h-0 flex-1 bg-slate-100 dark:bg-gray-900">
+        <div className="mx-4 mb-4 min-h-0 flex-1 overflow-hidden rounded-lg">
           {!html ? (
             !error && (
-              <div className="flex h-full items-center justify-center text-slate-500 dark:text-gray-400">
+              <div className="flex h-full items-center justify-center text-stage-muted">
                 <div className="text-center">
-                  <Mail className="mx-auto mb-3 h-16 w-16 opacity-50" />
+                  <Mail className="mx-auto mb-3 h-10 w-10" strokeWidth={1.25} />
                   <p>Write something in the body to see the preview</p>
                 </div>
               </div>
@@ -301,11 +304,11 @@ export default function Preview({
           ) : tab === "preview" ? (
             <EmailFrame html={html} device={device} dark={dark} />
           ) : tab === "html" ? (
-            <div className="flex h-full flex-col">
-              <div className="flex gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex h-full flex-col bg-surface">
+              <div className="flex gap-1 border-b border-line bg-raised px-2 py-1">
                 <ToolButton onClick={handleCopy}>
                   {copied ? (
-                    <Check className="h-3.5 w-3.5 text-green-600" />
+                    <Check className="h-3.5 w-3.5 text-brand" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -329,19 +332,19 @@ export default function Preview({
               </div>
             </div>
           ) : (
-            <ul className="h-full space-y-2 overflow-y-auto p-4">
+            <ul className="h-full divide-y divide-line overflow-y-auto bg-surface px-4 text-ink">
               {checks.map((check) => (
                 <li
                   key={check.title}
-                  className="flex gap-3 rounded-lg bg-white p-3 dark:bg-slate-800"
+                  className="flex gap-3 py-3.5"
                 >
                   <span className="shrink-0">{checkIcons[check.level]}</span>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    <p className="text-sm font-semibold">
                       {check.title}
                     </p>
                     {check.detail && (
-                      <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                      <p className="mt-0.5 text-sm leading-relaxed text-muted">
                         {check.detail}
                       </p>
                     )}
@@ -351,7 +354,6 @@ export default function Preview({
             </ul>
           )}
         </div>
-      </div>
     </section>
   );
 }

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef } from "react";
 import {
-  Code,
   CornerDownLeft,
   Download,
   Pencil,
@@ -13,7 +12,7 @@ import type { RenderError } from "../hooks/useRender";
 import { downloadFile } from "../lib/browser";
 import { partialNameError, Template } from "../lib/workspace";
 import CodeEditor, { CodeEditorHandle } from "./CodeEditor";
-import { BarButton, ToolButton } from "./ui";
+import { FileTab, ToolButton } from "./ui";
 
 interface FilePanelProps {
   template: Template;
@@ -146,35 +145,35 @@ export default function FilePanel({
   return (
     <section
       aria-label="Template"
-      className="overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800"
+      className="flex min-h-0 flex-col bg-surface lg:flex-1"
     >
-      <div className="flex items-center gap-3 bg-slate-800 px-4 py-2.5 dark:bg-slate-600">
-        <Code className="h-5 w-5 shrink-0 text-slate-300" aria-hidden="true" />
-        <div className="flex flex-1 flex-wrap items-center gap-1.5">
+      <div className="flex shrink-0 items-center overflow-x-auto border-b border-line px-1">
           {["body", ...partialNames].map((file) => (
-            <BarButton
+            <FileTab
               key={file}
               active={file === activeFile}
-              aria-pressed={file === activeFile}
               onClick={() => setActiveFile(file)}
             >
               {file === "body" ? "Body" : file}
               {error?.file === file && (
                 <span
-                  className="h-2 w-2 rounded-full bg-red-400"
+                  className="h-2 w-2 rounded-full bg-danger"
                   role="img"
                   aria-label="has an error"
                 />
               )}
-            </BarButton>
+            </FileTab>
           ))}
-          <BarButton onClick={addPartial} title="Add a partial" aria-label="Add a partial">
-            <Plus className="h-4 w-4" />
-          </BarButton>
-        </div>
+        <ToolButton
+          className="ml-1 shrink-0"
+          onClick={addPartial}
+          title="Add a partial"
+        >
+          <Plus className="h-4 w-4" /> Partial
+        </ToolButton>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800">
+      <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-line bg-raised px-2 py-1">
         <ToolButton onClick={() => editor.current?.format()} title="Format (Shift+Alt+F)">
           <Wand2 className="h-3.5 w-3.5" /> Format
         </ToolButton>
@@ -198,7 +197,7 @@ export default function FilePanel({
         )}
       </div>
 
-      <div className="h-[55vh] min-h-[18rem]">
+      <div className="h-[55vh] min-h-[18rem] lg:h-auto lg:min-h-0 lg:flex-1">
         <CodeEditor
           key={`${template.id}/${activeFile}`}
           ref={editor}
